@@ -11,6 +11,7 @@ type Cache interface {
 	Set(key string, value any, cost int64, ttl time.Duration)
 	InvalidateByPrefix(prefix string)
 	Invalidate(key string)
+	Close()
 }
 
 type ristrettoCache struct {
@@ -44,4 +45,8 @@ func (c *ristrettoCache) Invalidate(key string) {
 
 func (c *ristrettoCache) InvalidateByPrefix(prefix string) {
 	c.cache.Clear()
+}
+
+func (c *ristrettoCache) Close() {
+	c.cache.Close()
 }
