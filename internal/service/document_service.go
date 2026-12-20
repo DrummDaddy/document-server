@@ -78,6 +78,24 @@ func (s *DocumentService) CreateDocument(ctx context.Context, ownerLogin string,
 	return doc, nil
 }
 
+func (s *DocumentService) GetDocumentList(ctx context.Context, login, key, value string, limit int) ([]*domain.Document, error) {
+
+	cacheKey := fmt.Sprintf("docs_list:%s:%s:%s:%d", login, key, value, limit)
+
+	if cached, ok := s.cache.Get(cacheKey); ok {
+		return cached.([]*domain.Document), nil
+	}
+
+	docs, err := s.docRepo.ListByOwner(ctx, login, key, value, limit)
+	if err != nil {
+		return nil, err
+	}
+
+	cost := int64(len(docs) * 100)
+	s.cache.Set(cacheKey, docs, cost, 5*time.Minute)
+
+	return docs, nil
+}
 func (s *DocumentService) GetDocument(ctx context.Context, login string, id uuid.UUID) (*domain.Document, []byte, error) {
 	cacheKey := fmt.Sprintf("doc:%s", id.String())
 
