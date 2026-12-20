@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: docdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d docdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      HTTP_PORT: 8080
+      ADMIN_TOKEN: "super-secret-admin-token"
+      POSTGRES_DSN: "postgres://user:password@postgres:5432/docdb?sslmode=disable"
+      UPLOAD_DIR: "/app/uploads"
+      CACHE_NUM_COUNTERS: 1000000
+      CACHE_MAX_COST: 100000000
+      CACHE_TTL_SEC: 300
+      LOG_LEVEL: "info"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

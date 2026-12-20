@@ -19,7 +19,7 @@ grant_list TEXT[] NOT NULL DEFAULT '{}',
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_documents_owner ON documents(owner_login);
-CREATE INDEX idx_documents_created ON documents(created_at DESC);
-CREATE INDEX idx_documents_name ON documents(name);
-CREATE INDEX idx_documents_grant ON documents USING GIN(grant_list);
+CREATE INDEX IF NOT EXISTS idx_documents_owner ON documents(owner_login);
+CREATE INDEX IF NOT EXISTS idx_documents_created ON documents(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_documents_name ON documents(name);
+CREATE INDEX IF NOT EXISTS idx_documents_grant ON documents USING GIN(grant_list);

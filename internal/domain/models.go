@@ -45,7 +45,7 @@ func ValidateLogin(login string) error {
 	for _, r := range login {
 		isLetter := (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
 		isDigit := r >= '0' && r <= '9'
-		if !isLetter && isDigit {
+		if !isLetter && !isDigit {
 			return fmt.Errorf("login must contain only letters and digits")
 		}
 	}
