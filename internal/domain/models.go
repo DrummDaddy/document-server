@@ -10,7 +10,7 @@ import (
 type User struct {
 	ID           uuid.UUID
 	Login        string
-	PasswordHash string
+	PasswordHash []byte
 	CreatedAt    time.Time
 }
 
